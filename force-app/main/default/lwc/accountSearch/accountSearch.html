@@ -1,0 +1,72 @@
+<template>
+    <lightning-card title="取引先検索" icon-name="standard:account">
+        <!-- 検索条件セクション -->
+        <div class="slds-p-around_medium">
+            <lightning-layout multiple-rows>
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-input
+                        type="text"
+                        label="取引先名"
+                        value={searchName}
+                        placeholder="取引先名を入力"
+                        onchange={handleNameChange}>
+                    </lightning-input>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-input
+                        type="tel"
+                        label="電話番号"
+                        value={searchPhone}
+                        placeholder="電話番号を入力"
+                        onchange={handlePhoneChange}>
+                    </lightning-input>
+                </lightning-layout-item>
+            </lightning-layout>
+
+            <div class="slds-m-top_medium slds-text-align_center">
+                <lightning-button
+                    variant="brand"
+                    label="検索"
+                    onclick={handleSearch}
+                    disabled={isLoading}>
+                </lightning-button>
+                <lightning-button
+                    variant="neutral"
+                    label="クリア"
+                    onclick={handleClear}
+                    class="slds-m-left_x-small"
+                    disabled={isLoading}>
+                </lightning-button>
+            </div>
+        </div>
+
+        <!-- 検索結果セクション -->
+        <template lwc:if={hasSearched}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <div class="slds-text-title slds-m-bottom_small">
+                    検索結果（{resultCount}件）
+                </div>
+
+                <template lwc:if={hasResults}>
+                    <lightning-datatable
+                        key-field="id"
+                        data={searchResults}
+                        columns={columns}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </template>
+
+                <template lwc:if={noResults}>
+                    <div class="slds-align_absolute-center slds-p-around_medium">
+                        <p>検索結果がありません。</p>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <!-- ローディングスピナー -->
+        <template lwc:if={isLoading}>
+            <lightning-spinner alternative-text="読み込み中" size="medium"></lightning-spinner>
+        </template>
+    </lightning-card>
+</template>

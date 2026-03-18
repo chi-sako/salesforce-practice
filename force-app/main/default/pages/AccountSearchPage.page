@@ -1,0 +1,138 @@
+<apex:page controller="AccountSearchController" lightningStylesheets="true" docType="html-5.0">
+    <apex:slds />
+
+    <div class="slds-scope">
+        <div class="slds-m-around_medium">
+            <!-- ページヘッダー -->
+            <div class="slds-page-header slds-m-bottom_medium">
+                <div class="slds-page-header__row">
+                    <div class="slds-page-header__col-title">
+                        <div class="slds-media">
+                            <div class="slds-media__figure">
+                                <span class="slds-icon_container slds-icon-standard-account">
+                                    <svg class="slds-icon slds-page-header__icon" aria-hidden="true">
+                                        <use xmlns:xlink="http://www.w3.org/1999/xlink"
+                                             xlink:href="{!URLFOR($Asset.SLDS, 'assets/icons/standard-sprite/svg/symbols.svg#account')}"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="slds-media__body">
+                                <h1 class="slds-page-header__title slds-truncate">取引先検索</h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <apex:form >
+                <!-- エラーメッセージ表示 -->
+                <apex:pageMessages id="messages"/>
+
+                <!-- 検索条件セクション -->
+                <div class="slds-card slds-m-bottom_medium">
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">
+                                    <span>検索条件</span>
+                                </h2>
+                            </div>
+                        </header>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <!-- 取引先名 -->
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-around_x-small">
+                                <div class="slds-form-element">
+                                    <label class="slds-form-element__label" for="searchName">取引先名</label>
+                                    <div class="slds-form-element__control">
+                                        <apex:inputText value="{!searchName}" id="searchName"
+                                                        styleClass="slds-input" html-placeholder="取引先名を入力"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 電話番号 -->
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-around_x-small">
+                                <div class="slds-form-element">
+                                    <label class="slds-form-element__label" for="searchPhone">電話番号</label>
+                                    <div class="slds-form-element__control">
+                                        <apex:inputText value="{!searchPhone}" id="searchPhone"
+                                                        styleClass="slds-input" html-placeholder="電話番号を入力"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-card__footer">
+                        <apex:commandButton value="検索" action="{!search}"
+                                            styleClass="slds-button slds-button_brand" reRender="messages, resultSection"/>
+                        <apex:commandButton value="クリア" action="{!clear}"
+                                            styleClass="slds-button slds-button_neutral slds-m-left_x-small" reRender="messages, resultSection"/>
+                    </div>
+                </div>
+
+                <!-- 検索結果セクション -->
+                <apex:outputPanel id="resultSection">
+                    <apex:outputPanel rendered="{!hasSearched}">
+                        <div class="slds-card">
+                            <div class="slds-card__header slds-grid">
+                                <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                    <div class="slds-media__body">
+                                        <h2 class="slds-card__header-title">
+                                            <span>検索結果（{!searchResults.size}件）</span>
+                                        </h2>
+                                    </div>
+                                </header>
+                            </div>
+                            <div class="slds-card__body">
+                                <apex:outputPanel rendered="{!searchResults.size > 0}">
+                                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                        <thead>
+                                            <tr class="slds-line-height_reset">
+                                                <th class="slds-text-title_caps" scope="col">取引先名</th>
+                                                <th class="slds-text-title_caps" scope="col">電話番号</th>
+                                                <th class="slds-text-title_caps" scope="col">請求先住所</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <apex:repeat value="{!searchResults}" var="acc">
+                                                <tr class="slds-hint-parent">
+                                                    <td data-label="取引先名">
+                                                        <apex:outputLink value="/{!acc.Id}" target="_blank" styleClass="slds-truncate">
+                                                            {!acc.Name}
+                                                        </apex:outputLink>
+                                                    </td>
+                                                    <td data-label="電話番号">
+                                                        <span class="slds-truncate">{!acc.Phone}</span>
+                                                    </td>
+                                                    <td data-label="請求先住所">
+                                                        <span class="slds-truncate">
+                                                            <apex:outputText value="{!acc.BillingCountry}" rendered="{!NOT(ISBLANK(acc.BillingCountry))}"/>
+                                                            <apex:outputText value=" " rendered="{!NOT(ISBLANK(acc.BillingPostalCode))}"/>
+                                                            <apex:outputText value="{!acc.BillingPostalCode}" rendered="{!NOT(ISBLANK(acc.BillingPostalCode))}"/>
+                                                            <apex:outputText value=" " rendered="{!NOT(ISBLANK(acc.BillingState))}"/>
+                                                            <apex:outputText value="{!acc.BillingState}" rendered="{!NOT(ISBLANK(acc.BillingState))}"/>
+                                                            <apex:outputText value=" " rendered="{!NOT(ISBLANK(acc.BillingCity))}"/>
+                                                            <apex:outputText value="{!acc.BillingCity}" rendered="{!NOT(ISBLANK(acc.BillingCity))}"/>
+                                                            <apex:outputText value=" " rendered="{!NOT(ISBLANK(acc.BillingStreet))}"/>
+                                                            <apex:outputText value="{!acc.BillingStreet}" rendered="{!NOT(ISBLANK(acc.BillingStreet))}"/>
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </apex:repeat>
+                                        </tbody>
+                                    </table>
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!searchResults.size == 0}">
+                                    <div class="slds-p-around_medium slds-text-align_center">
+                                        <p class="slds-text-body_regular">検索結果がありません。</p>
+                                    </div>
+                                </apex:outputPanel>
+                            </div>
+                        </div>
+                    </apex:outputPanel>
+                </apex:outputPanel>
+            </apex:form>
+        </div>
+    </div>
+</apex:page>
